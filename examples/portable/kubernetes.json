@@ -1,0 +1,17 @@
+{
+  "apiVersion": "infra-automation/v1",
+  "kind": "Environment",
+  "metadata": {
+    "name": "example"
+  },
+  "spec": {
+    "kubernetes": {
+      "mode": "use-existing",
+      "context": "example-cluster",
+      "storageClasses": {
+        "standard": "standard-rwo"
+      },
+      "exposure": "ingress"
+    }
+  }
+}

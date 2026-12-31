@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Infra-Automation · Initial setup</title>
+<style>
+@page{size:letter;margin:0}
+*{box-sizing:border-box}
+body{margin:0;background:#e3eaf0;color:#193349;font:14px/1.32 "Segoe UI",Arial,sans-serif;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+section{width:8.5in;height:11in;position:relative;margin:0 auto;padding:30px 48px 0;background:white;break-after:page;--ink:#11675f;--soft:#e6f5f1}
+section:last-child{break-after:auto}
+.deploy{--ink:#2a509a;--soft:#eaf0fb}
+header,footer{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:650;letter-spacing:1.5px;text-transform:uppercase}
+header{border-bottom:2px solid #18364b;padding-bottom:15px;color:var(--ink)}
+header b{color:#18364b;font-size:16px}
+footer{position:absolute;bottom:31px;left:48px;right:48px;border-top:1px solid #c8d4dd;padding-top:13px;color:#506575;font-size:11px}
+footer b{color:var(--ink)}
+h1{font-size:36px;letter-spacing:-1px;line-height:1.15;margin:21px 0 7px}
+h1+p{color:#415970;font-size:15px;margin:0 0 10px}
+h2{font-size:19px;letter-spacing:-.2px;margin:15px 0 5px;display:flex;align-items:center;gap:10px}
+h2 span{background:var(--ink);padding:4px 7px;color:white;border-radius:5px;font:600 14px Consolas,monospace}
+p{margin:6px 0 8px}
+code,pre{font:13.5px/1.32 Consolas,monospace}
+code{color:var(--ink);font-weight:bold}
+pre{margin:9px 0;padding:9px 14px;border-left:4px solid var(--ink);background:#f1f5f8;white-space:pre-wrap;overflow-wrap:anywhere}
+pre.main{background:#163349;color:white;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.28}
+td,th{padding:6px 8px;text-align:left;border-bottom:1px solid #d8e1e7;vertical-align:top}
+th{background:var(--soft);color:var(--ink)}
+td:first-child{width:31%;font-weight:600}
+aside{background:var(--soft);padding:12px 15px;margin-top:12px;border-radius:6px}
+aside b{color:var(--ink)}
+.warn{background:#fff2df}.warn b{color:#88410e}
+@media screen{section{margin-bottom:20px}}
+</style></head><body>
+<section class="setup">
+<header><b>Infra-Automation</b>Initial setup &nbsp; / &nbsp; Start here</header>
+<h1>Set up your first environment</h1>
+<p>Install the project tools and create your first VM definition without contacting the hypervisor.</p>
+<h2><span>01</span>Open the project in Bash</h2>
+<p>On Windows, open Ubuntu in WSL or run <code>wsl</code> from PowerShell. On Linux or macOS, open Bash. Change to your checkout.</p>
+<pre>cd "/path/to/Infra-Automation"
+ls setup.sh infra.sh</pre>
+<p>Replace the path with your own. In WSL, start with <code>/mnt/c/Users/</code> for Windows user folders.</p>
+<h2><span>02</span>Check the workstation</h2>
+<table>
+<tr><th>Requirement</th><th>What to check</th></tr>
+<tr><td>Platform</td><td>WSL Ubuntu, glibc Linux or macOS on x86-64 or arm64. Use one checkout per platform.</td></tr>
+<tr><td>Workspace</td><td>A private, writable checkout supporting symlinks and executables.</td></tr>
+<tr><td>Utilities</td><td>Bash, curl, tar, awk and sha256sum or shasum.</td></tr>
+<tr><td>Internet</td><td>Allow HTTPS downloads from GitHub, HashiCorp, the Terraform Registry and Python package services.</td></tr>
+</table>
+<h2><span>03</span>Start the installer</h2>
+<pre class="main">bash setup.sh</pre>
+<p>The installer verifies downloads, installs uv, Terraform, Python and an Ansible virtual environment under <code>bin/</code>, then starts the wizard. Allow several minutes on the first run.</p>
+<h2><span>04</span>Choose names you can keep</h2>
+<table>
+<tr><th>Prompt</th><th>What to enter</th></tr>
+<tr><td>Provider</td><td>Type one of the five lowercase values on page 2.</td></tr>
+<tr><td>Environment name</td><td>Press Enter for <code>lab</code> or choose a unique name per target.</td></tr>
+<tr><td>First VM name</td><td>Press Enter for <code>web-01</code> or enter an unused VM name.</td></tr>
+</table>
+<aside><b>Naming rule.</b> Use 1–63 lowercase letters, digits or hyphens. Begin and end with a letter or digit. This guide uses <code>lab</code> and <code>web-01</code> throughout.</aside>
+<footer>Portable VM workflow &nbsp; / &nbsp; Initial setup<b>01 &nbsp; / &nbsp; 03</b></footer>
+</section>
+<section class="setup">
+<header><b>Infra-Automation</b>Initial setup &nbsp; / &nbsp; Wizard</header>
+<h1>Answer the platform questions</h1>
+<p>Follow only the row for your provider. Use existing inventory names. Press Enter to accept a value shown in square brackets.</p>
+<h2><span>05</span>Identify the target</h2>
+<p>For network endpoints enter a host name or IPv4 address, optionally followed by a port. Omit the URL scheme, path and credentials. Libvirt takes a full URI.</p>
+<table>
+<tr><th>Provider</th><th>Values requested after the two names, in order</th></tr>
+<tr><td><code>proxmox</code><br>Proxmox VE</td><td>Host, numeric template ID, template node, target node or <code>automatic</code>, bridge and datastore ID. Start with a DHCP-ready template with one scsi0 disk.</td></tr>
+<tr><td><code>vsphere</code><br>VMware vCenter</td><td>vCenter host, username, datacenter, compute cluster, VM template inventory path, port group and datastore. Use a single-disk SCSI template.</td></tr>
+<tr><td><code>esxi</code><br>Standalone ESXi</td><td>Host, username, inventory host name, guest OS ID, ISO path, port group and datastore. Use an existing path such as <code>images/linux.iso</code> on that datastore.</td></tr>
+<tr><td><code>libvirt</code><br>Native KVM</td><td>URI, existing qcow2 base volume name, network and pool containing the volume. Use <code>qemu:///system</code> locally or <code>qemu+ssh://user@host/system</code> remotely.</td></tr>
+<tr><td><code>xcpng</code><br>XCP-ng</td><td>Xen Orchestra host, single-disk template label, network label and storage repository label. Choose unique labels.</td></tr>
+</table>
+<h2><span>06</span>Follow a sample Proxmox session</h2>
+<p>These are example answers. Replace the host, template, bridge and storage with values from your inventory. The template ID identifies the source VM.</p>
+<pre>Provider (proxmox/vsphere/esxi/libvirt/xcpng): proxmox
+Environment name [lab]: lab
+First VM name [web-01]: web-01
+Proxmox hostname or IP (optional :port): pve.example.org
+Template ID (one scsi0 disk): 9000
+Template node: node-a
+Target node or automatic [node-a]: node-a
+Bridge [vmbr0]: vmbr0
+Datastore ID: shared-vm</pre>
+<aside class="warn"><b>Keep credentials private.</b> Setup only needs nonsecret settings. VMware asks for a username. Passwords and tokens are handled later when planning.</aside>
+<aside><b>Choosing a Proxmox node.</b> Start with the template node. Use <code>automatic</code> only when every candidate can reach the template, bridge and datastore.</aside>
+<footer>Portable VM workflow &nbsp; / &nbsp; Initial setup<b>02 &nbsp; / &nbsp; 03</b></footer>
+</section>
+<section class="setup">
+<header><b>Infra-Automation</b>Initial setup &nbsp; / &nbsp; Verify</header>
+<h1>Check what setup created</h1>
+<p>The installer initializes the selected provider, validates Terraform and runs a simulated plan. A successful run prints the saved folder and a suggested plan command.</p>
+<h2><span>07</span>Locate your files</h2>
+<pre>environments/local/lab/environment.json
+environments/local/lab/web-01.vm.json
+~/.local/state/infra-automation/lab/target.json</pre>
+<table>
+<tr><th>File</th><th>Purpose</th></tr>
+<tr><td><code>environment.json</code></td><td>Maps the image, network and storage names to resources in your lab. Contains a credential variable name only.</td></tr>
+<tr><td><code>web-01.vm.json</code></td><td>Starter request for 2 CPU cores, 2048 MiB RAM, a 32 GiB disk and one network using DHCP. Edit sizing here.</td></tr>
+<tr><td><code>target.json</code></td><td>Binds the environment to its provider and target for your OS account. Keep it with the local state.</td></tr>
+</table>
+<h2><span>08</span>Verify the installation</h2>
+<pre class="main">bash infra.sh doctor lab web-01</pre>
+<p>Look for <b>Offline validation passed.</b> Doctor may contact public registries. Authentication, inventory availability and API permissions are checked later during deployment.</p>
+<h2><span>09</span>Resolve setup problems</h2>
+<table>
+<tr><th>Symptom</th><th>Next action</th></tr>
+<tr><td>Command missing</td><td>Check that you are in Bash at the project root. Install the named prerequisite and retry.</td></tr>
+<tr><td>Checksum mismatch</td><td>Stop. Check the download source and pinned version. Keep checksum verification enabled.</td></tr>
+<tr><td>Environment exists</td><td>Use doctor for the existing environment. Choose another name only for an independent target.</td></tr>
+<tr><td>Tools missing</td><td>Run <code>bash setup.sh --tools-only</code> and then doctor. This restores tools only. Keep backups of settings and state.</td></tr>
+</table>
+<aside><b>Ready to plan?</b> Open the Deployment Commands guide. Confirm your VM size and target before running plan, the first step that contacts the hypervisor.</aside>
+<footer>Portable VM workflow &nbsp; / &nbsp; Initial setup<b>03 &nbsp; / &nbsp; 03</b></footer>
+</section>
+</body></html>

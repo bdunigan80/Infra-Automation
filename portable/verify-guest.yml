@@ -1,0 +1,7 @@
+---
+- name: Check SSH and Python connectivity on a provisioned Linux VM
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Test connection
+      ansible.builtin.ping:

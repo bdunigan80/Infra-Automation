@@ -1,0 +1,25 @@
+{
+  "apiVersion": "infra-automation/v1",
+  "kind": "Environment",
+  "metadata": {
+    "name": "example"
+  },
+  "spec": {
+    "virtualization": {
+      "provider": "xcpng",
+      "mode": "managed",
+      "connectionRef": "LAB_CONNECTION",
+      "images": {
+        "ubuntu-24": {
+          "template": "Ubuntu 24"
+        }
+      },
+      "networks": {
+        "management": "LAN"
+      },
+      "storage": {
+        "standard": "Local storage"
+      }
+    }
+  }
+}

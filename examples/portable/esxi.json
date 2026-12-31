@@ -1,0 +1,25 @@
+{
+  "apiVersion": "infra-automation/v1",
+  "kind": "Environment",
+  "metadata": {
+    "name": "example"
+  },
+  "spec": {
+    "virtualization": {
+      "provider": "esxi",
+      "mode": "managed",
+      "connectionRef": "LAB_CONNECTION",
+      "images": {
+        "ubuntu-24": {
+          "ova": "images/ubuntu.ova"
+        }
+      },
+      "networks": {
+        "management": "VM Network"
+      },
+      "storage": {
+        "standard": "datastore1"
+      }
+    }
+  }
+}

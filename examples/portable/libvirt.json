@@ -1,0 +1,25 @@
+{
+  "apiVersion": "infra-automation/v1",
+  "kind": "Environment",
+  "metadata": {
+    "name": "example"
+  },
+  "spec": {
+    "virtualization": {
+      "provider": "libvirt",
+      "mode": "managed",
+      "connectionRef": "LAB_CONNECTION",
+      "images": {
+        "ubuntu-24": {
+          "base_volume": "ubuntu.qcow2"
+        }
+      },
+      "networks": {
+        "management": "default"
+      },
+      "storage": {
+        "standard": "default"
+      }
+    }
+  }
+}

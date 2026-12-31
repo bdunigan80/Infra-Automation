@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Infra-Automation · Deployment commands</title>
+<style>
+@page{size:letter;margin:0}
+*{box-sizing:border-box}
+body{margin:0;background:#e3eaf0;color:#193349;font:14px/1.32 "Segoe UI",Arial,sans-serif;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+section{width:8.5in;height:11in;position:relative;margin:0 auto;padding:30px 48px 0;background:white;break-after:page;--ink:#11675f;--soft:#e6f5f1}
+section:last-child{break-after:auto}
+.deploy{--ink:#2a509a;--soft:#eaf0fb}
+header,footer{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:650;letter-spacing:1.5px;text-transform:uppercase}
+header{border-bottom:2px solid #18364b;padding-bottom:15px;color:var(--ink)}
+header b{color:#18364b;font-size:16px}
+footer{position:absolute;bottom:31px;left:48px;right:48px;border-top:1px solid #c8d4dd;padding-top:13px;color:#506575;font-size:11px}
+footer b{color:var(--ink)}
+h1{font-size:36px;letter-spacing:-1px;line-height:1.15;margin:21px 0 7px}
+h1+p{color:#415970;font-size:15px;margin:0 0 10px}
+h2{font-size:19px;letter-spacing:-.2px;margin:15px 0 5px;display:flex;align-items:center;gap:10px}
+h2 span{background:var(--ink);padding:4px 7px;color:white;border-radius:5px;font:600 14px Consolas,monospace}
+p{margin:6px 0 8px}
+code,pre{font:13.5px/1.32 Consolas,monospace}
+code{color:var(--ink);font-weight:bold}
+pre{margin:9px 0;padding:9px 14px;border-left:4px solid var(--ink);background:#f1f5f8;white-space:pre-wrap;overflow-wrap:anywhere}
+pre.main{background:#163349;color:white;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.28}
+td,th{padding:6px 8px;text-align:left;border-bottom:1px solid #d8e1e7;vertical-align:top}
+th{background:var(--soft);color:var(--ink)}
+td:first-child{width:31%;font-weight:600}
+aside{background:var(--soft);padding:12px 15px;margin-top:12px;border-radius:6px}
+aside b{color:var(--ink)}
+.warn{background:#fff2df}.warn b{color:#88410e}
+@media screen{section{margin-bottom:20px}}
+</style></head><body>
+<section>
+<header><b>Infra-Automation</b>Deployment commands &nbsp; / &nbsp; Overview</header>
+<h1>From setup to your first VM</h1>
+<p>Infra-Automation gives you one set of commands to create and update virtual machines on Proxmox VE, VMware vCenter, standalone ESXi, KVM through libvirt, or XCP-ng through Xen Orchestra.</p>
+<p>You describe the VM’s CPU, memory, disk and network in a file. A separate environment file connects those choices to your platform’s images, networks and storage. Terraform uses both files to show you what will change before you approve a deployment.</p>
+<h2>Start the interactive setup</h2>
+<p>Open Bash in WSL Ubuntu, Linux or macOS. From the Infra-Automation project folder, run the following command once for each new environment.</p>
+<pre class="main">bash setup.sh</pre>
+<p>Have your server address and the names of your existing resources handy. The wizard asks only for details relevant to the platform you select. Keep passwords and tokens out of your answers.</p>
+<h2>What the script does for you</h2>
+<table>
+<tr><th>Setup step</th><th>How it helps</th></tr>
+<tr><td>Install local tools</td><td>Downloads pinned versions of uv, Python and Terraform into <code>bin/</code> and creates a Python virtual environment for Ansible. You can keep using your system tools for other projects.</td></tr>
+<tr><td>Connect your settings</td><td>Asks for environment and VM names, then collects platform details. For example, Proxmox users specify a template ID, node, bridge and datastore.</td></tr>
+<tr><td>Check the provider</td><td>Installs the Terraform provider for your platform, validates its configuration and runs a simulated plan using sample data.</td></tr>
+<tr><td>Write starter files</td><td>Saves your environment settings and a VM request under <code>environments/local/</code>. Review the default 2 cores, 2048 MiB of memory and 32 GiB disk before planning.</td></tr>
+</table>
+<aside><b>Setup stops before deployment.</b> It uses the internet to download tools and packages. The first command that contacts your hypervisor is <code>plan</code>. Only a confirmed <code>apply</code> creates or updates the VM.</aside>
+<h2>Where to go next</h2>
+<p>For help with individual prompts, open <b>Initial Setup</b> in <code>docs/Initial-Setup.pdf</code>. If you already have an environment, go straight to the commands on page 2.</p>
+<p><b>Page 2</b> &nbsp; Plan and deploy a VM &nbsp; · &nbsp; <b>Page 3</b> &nbsp; Verify, update and recover<br>
+<b>Page 4</b> &nbsp; Check Kubernetes application settings. The portable CLI supports offline checks only.</p>
+<footer>Portable VM workflow &nbsp; / &nbsp; Deployment commands<b>01 &nbsp; / &nbsp; 04</b></footer>
+</section>
+<section class="deploy">
+<header><b>Infra-Automation</b>Deployment commands &nbsp; / &nbsp; VM actions</header>
+<h1>Plan and deploy a VM</h1>
+<p>Run these commands in Bash from the Infra-Automation root after initial setup. Replace lab and web-01 with your environment and VM names.</p>
+<h2><span>01</span>Review the request</h2>
+<pre>environments/local/lab/environment.json
+environments/local/lab/web-01.vm.json</pre>
+<p>Confirm the target, image, network and storage mappings. Check that the VM name is available and the disk is at least as large as the source. The starter requests 2 cores, 2048 MiB RAM and a 32 GiB disk.</p>
+<h2><span>02</span>Check the local configuration</h2>
+<pre>bash infra.sh doctor lab web-01</pre>
+<p>Doctor validates the selected provider and runs a simulated plan. It can download provider packages. It does not authenticate to the hypervisor.</p>
+<h2><span>03</span>Generate a saved plan</h2>
+<pre class="main">bash infra.sh plan lab web-01</pre>
+<p>Plan contacts the target. Enter your credential at the private prompt or provide it through the variable named by <code>connectionRef</code>. For <code>lab</code> this is <code>IA_LAB_CREDENTIAL</code>. Libvirt uses local access or SSH instead.</p>
+<table>
+<tr><th>Platform</th><th>What you need</th></tr>
+<tr><td>Proxmox VE</td><td>Full API token in the form <code>user@realm!token=secret</code>.</td></tr>
+<tr><td>vCenter or ESXi</td><td>Password for the VMware username supplied during setup.</td></tr>
+<tr><td>Libvirt</td><td>Permission on the local socket or trusted remote SSH access.</td></tr>
+<tr><td>XCP-ng</td><td>Xen Orchestra token.</td></tr>
+</table>
+<h2><span>04</span>Apply only after review</h2>
+<p>Check the endpoint, VM name, placement, storage and every proposed action. The wrapper allows creation and in-place updates. It blocks replacements and deletes.</p>
+<pre class="main">bash infra.sh apply lab web-01</pre>
+<aside><b>Confirmation.</b> Read the displayed plan again. Type <code>lab/web-01</code> to proceed. Any other answer cancels. A private credential prompt may follow.</aside>
+<footer>Portable VM workflow &nbsp; / &nbsp; Deployment commands<b>02 &nbsp; / &nbsp; 04</b></footer>
+</section>
+<section class="deploy">
+<header><b>Infra-Automation</b>Deployment commands &nbsp; / &nbsp; VM actions</header>
+<h1>Verify, update and recover</h1>
+<p>A completed apply confirms Terraform finished. Check the guest in the hypervisor console and confirm its network address separately.</p>
+<h2><span>05</span>Check the guest</h2>
+<table>
+<tr><th>Platform</th><th>What to verify</th></tr>
+<tr><td>Proxmox VE</td><td>Confirm the clone, VM ID and node. Automatic placement assumes all candidate nodes have compatible storage and networking.</td></tr>
+<tr><td>VMware vCenter</td><td>Verify the template clone, port group and datastore.</td></tr>
+<tr><td>Standalone ESXi</td><td>Confirm the ISO booted. Complete the OS installer in the console unless the ISO supports unattended installation.</td></tr>
+<tr><td>Libvirt</td><td>Check the domain and its derived disk. Retain the qcow2 backing volume while the disk depends on it.</td></tr>
+<tr><td>XCP-ng</td><td>Verify the VM, network and storage repository in Xen Orchestra.</td></tr>
+</table>
+<p>For a Linux guest with Python and SSH access, verify its SSH host key first. Replace the address and user below. The comma marks a single-host inventory.</p>
+<pre>bin/current/venv/bin/ansible-playbook -i '192.0.2.10,' -u ubuntu \
+  portable/verify-guest.yml</pre>
+<h2><span>06</span>Make a change or add another VM</h2>
+<p>For an update, edit the existing VM JSON and repeat doctor, plan and review. For a second VM, first check the new file and target name are unused.</p>
+<pre>cp -n environments/local/lab/web-01.vm.json \
+  environments/local/lab/web-02.vm.json</pre>
+<p>Set <code>metadata.name</code> in the copy to <code>web-02</code>. Keep <code>metadata.environment</code> set to <code>lab</code>. Run the commands on page 2 with <code>web-02</code>.</p>
+<h2><span>07</span>Protect state and recover safely</h2>
+<pre>~/.local/state/infra-automation/lab/web-01/</pre>
+<p>Back up the entire environment state directory and its local JSON files together. Use one workstation and OS account. If the plan or input changed, review a new plan.</p>
+<aside class="warn"><b>Failed apply or missing state?</b> Stop and compare inventory with the last known state. Restore or reconcile state before retrying. Setup cannot recover an existing VM.</aside>
+<footer>Portable VM workflow &nbsp; / &nbsp; Deployment commands<b>03 &nbsp; / &nbsp; 04</b></footer>
+</section>
+<section class="deploy">
+<header><b>Infra-Automation</b>Deployment commands &nbsp; / &nbsp; Kubernetes actions</header>
+<h1>Check an application definition</h1>
+<p>The portable Kubernetes workflow validates configuration and resolves names offline. Actual cluster queries require a separate kubectl installation and a trusted context.</p>
+<h2><span>01</span>Validate the example</h2>
+<p>Use the managed Python interpreter from setup. These examples read the supplied JSON files and require no cluster credentials.</p>
+<pre>samples=examples/portable
+bin/current/venv/bin/python -B -m infra_config validate \
+  "$samples/kubernetes.json" "$samples/app.json"</pre>
+<p>Look for <code>Valid offline configuration</code>. For your own files, ensure the application’s environment name matches the environment document.</p>
+<h2><span>02</span>Inspect the resolved settings</h2>
+<pre>bin/current/venv/bin/python -B -m infra_config resolve \
+  "$samples/kubernetes.json" "$samples/app.json"</pre>
+<p>Check the context, volume mappings and exposure method under <code>native</code>. The example requests an Ingress and maps the data volume to <code>standard-rwo</code>.</p>
+<h2><span>03</span>Check an existing cluster separately</h2>
+<p>If you already administer a cluster, list your configured contexts. Replace the sample values below with a trusted context and an existing namespace.</p>
+<pre>kubectl config get-contexts
+context=example-cluster
+namespace=catalog</pre>
+<p>The following read-only commands contact the selected cluster. Confirm the context first.</p>
+<pre>kubectl --context "$context" get storageclass
+kubectl --context "$context" -n "$namespace" get deploy,pods
+kubectl --context "$context" -n "$namespace" get svc,ingress</pre>
+<h2><span>04</span>Identify what remains</h2>
+<p>Use your cluster’s existing deployment process for the reviewed chart or workload manifests. Check storage provisioning, service endpoints, routing, DNS and TLS in that environment.</p>
+<aside class="warn"><b>Scope.</b> The portable application JSON is input to the resolver. Do not submit it to kubectl apply. The VM wizard does not install kubectl or publish applications, DNS records or proxy routes.</aside>
+<footer>Portable VM workflow &nbsp; / &nbsp; Deployment commands<b>04 &nbsp; / &nbsp; 04</b></footer>
+</section>
+</body></html>

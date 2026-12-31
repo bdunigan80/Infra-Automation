@@ -1,0 +1,11 @@
+{
+  "apiVersion": "infra-automation/v1",
+  "kind": "VirtualMachine",
+  "metadata": {"name": "web-01", "environment": "example"},
+  "spec": {
+    "image": "ubuntu-24",
+    "compute": {"cores": 2, "memory_mb": 2048},
+    "network": {"name": "management", "addressing": "dhcp"},
+    "storage": {"class": "standard", "size_gb": 32}
+  }
+}

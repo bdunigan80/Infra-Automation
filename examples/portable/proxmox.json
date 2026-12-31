@@ -1,0 +1,26 @@
+{
+  "apiVersion": "infra-automation/v1",
+  "kind": "Environment",
+  "metadata": {
+    "name": "example"
+  },
+  "spec": {
+    "virtualization": {
+      "provider": "proxmox",
+      "mode": "managed",
+      "connectionRef": "LAB_CONNECTION",
+      "images": {
+        "ubuntu-24": {
+          "template_id": 9010,
+          "template_node": "node-a"
+        }
+      },
+      "networks": {
+        "management": "vmbr1"
+      },
+      "storage": {
+        "standard": "local-lvm"
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "apiVersion": "infra-automation/v1",
+  "kind": "KubernetesApplication",
+  "metadata": {"name": "catalog", "environment": "example"},
+  "spec": {
+    "namespace": "catalog",
+    "deployment": {"replicas": 1},
+    "service": {"port": 8080},
+    "storage": {"data": {"class": "standard", "size": "5Gi"}},
+    "exposure": {"enabled": true, "hostname": "catalog", "tls": true},
+    "authentication": {"required": true}
+  }
+}

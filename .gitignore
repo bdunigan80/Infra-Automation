@@ -1,0 +1,58 @@
+# Credentials
+/environments/local/
+/bin/
+/creds/
+__pycache__/
+*.pyc
+.venv/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+*.env
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+/certificates/
+/secrets/
+/.sops.yaml
+/.aws/
+/.codex/
+/.agents/
+/.tools/
+**/.manifest-test.*/
+*.tfplan
+crash.log
+
+# Private keys and credentials
+*.key
+*.pem
+kubeconfig
+talosconfig
+secrets.yaml
+
+# Operating systems
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Temporary credential files
+/secrets/*.tmp
+/creds/**/*.tmp
+
+# Generated Ansible inventory
+/ansible/inventories/lab/terraform-output.json
+/ansible/inventories/lab/hosts.yml
+/ansible/inventories/lab/hosts.tmp
+
+# Terraform wrapper locks
+.tf-wrapper.lock/
+
+# Terraform saved plan manifests
+*.tfplan.manifest.json
+*.tfplan.manifest.json.tmp.*
